@@ -87,31 +87,31 @@ def build_showcase() -> Path:
     style_title(s2, 0.72, 0.82, 11.8, 0.62, "Четыре оптических режима визуализации", size=28)
 
     # Левая высокая якорная Bento-карточка
-    add_card(s2, 0.72, 1.72, 4.15, 5.10, PALETTE["card2"], border_color=PALETTE["border"], border_pt=0.75, radius=0.05)
+    add_card(s2, 0.72, 1.60, 4.15, 5.26, PALETTE["card2"], border_color=PALETTE["border"], border_pt=0.75, radius=0.05)
     add_pill_badge(
-        s2, 1.00, 2.02, 2.35, 0.32, "НАНОУРОВЕНЬ  ·  ТЭМ",
+        s2, 1.00, 1.92, 2.35, 0.32, "НАНОУРОВЕНЬ  ·  ТЭМ",
         fill_color=PALETTE["pill_bg"], text_color=PALETTE["coral"], font_name=FONT_BODY,
         font_size=9.8, char_spacing=95, border_color=PALETTE["border"],
     )
-    add_textbox(s2, 1.00, 2.58, 3.60, 1.05, "67 нм", FONT_DISPLAY, 58, PALETTE["coral"], bold=True, line_spacing=1.0)
-    add_textbox(s2, 1.00, 3.74, 3.60, 0.64, "Характерный D-период\nколлагеновой фибриллы", FONT_DISPLAY, 19, PALETTE["text"], bold=True, line_spacing=1.15)
+    add_textbox(s2, 1.00, 2.48, 3.60, 1.05, "67 нм", FONT_DISPLAY, 58, PALETTE["coral"], bold=True, line_spacing=1.0)
+    add_textbox(s2, 1.00, 3.64, 3.60, 0.64, "Характерный D-период\nколлагеновой фибриллы", FONT_DISPLAY, 19, PALETTE["text"], bold=True, line_spacing=1.15)
     add_textbox(
-        s2, 1.00, 4.58, 3.60, 1.95,
+        s2, 1.00, 4.48, 3.60, 2.05,
         "Поперечная исчерченность фибрилл обусловлена ступенчатым сдвигом молекул тропоколлагена "
         "и напрямую измеряется при трансмиссионной электронной микроскопии.",
         FONT_BODY, 13.5, PALETTE["silver"], line_spacing=1.28,
     )
 
     # Правая сетка 2×2 Bento-карточек
-    bw, bh = 3.74, 2.43
-    bx0, by0 = 5.12, 1.72
+    bw, bh = 3.74, 2.52
+    bx0, by0 = 5.12, 1.60
     add_dark_bento_card(
         s2, bx0, by0, bw, bh,
         kicker="Световая микроскопия",
         stat_value="~0.2 мкм",
         title="Дифракционный предел Аббе",
         desc="Обзорная оценка архитектуры тканей, митозов и окрашенных мазков (H&E, Массон).",
-        accent=PALETTE["cyan"], stat_size=32,
+        accent=PALETTE["cyan"], stat_size=30,
     )
     add_dark_bento_card(
         s2, bx0 + bw + 0.24, by0, bw, bh,
@@ -119,23 +119,23 @@ def build_showcase() -> Path:
         stat_value="Анизотропия",
         title="Двойное лучепреломление",
         desc="Выявляет пространственную ориентацию костных пластинок и коллагеновых трабекул.",
-        accent=PALETTE["violet"], stat_size=30,
+        accent=PALETTE["violet"], stat_size=28,
     )
     add_dark_bento_card(
-        s2, bx0, by0 + bh + 0.24, bw, bh,
+        s2, bx0, by0 + bh + 0.22, bw, bh,
         kicker="Сканирующая ЭМ (СЭМ)",
         stat_value="3D-рельеф",
         title="Глубина резкости до мкм",
         desc="Визуализирует нативную поверхность клеток, тромбоцитарные агрегаты и поры матрикса.",
-        accent=PALETTE["emerald"], stat_size=32,
+        accent=PALETTE["emerald"], stat_size=30,
     )
     add_dark_bento_card(
-        s2, bx0 + bw + 0.24, by0 + bh + 0.24, bw, bh,
+        s2, bx0 + bw + 0.24, by0 + bh + 0.22, bw, bh,
         kicker="Трансмиссионная ЭМ",
         stat_value="0.2–2 нм",
         title="Ультраструктура органелл",
         desc="Разрешает мембраны, десмосомы, митохондриальные кристы и фибриллярный матрикс.",
-        accent=PALETTE["coral"], stat_size=32,
+        accent=PALETTE["coral"], stat_size=30,
     )
 
     style_footer(s2, 2, caption="Bento-сетка 1+4 с тёмными поверхностями (#131B29 / #1A2436) без декоративных боковых полос")

@@ -122,16 +122,16 @@ def add_dark_bento_card(
     title: str,
     desc: str,
     accent=None,
-    stat_size: float = 34.0,
+    stat_size: float = 30.0,
     elevated: bool = False,
 ):
     """Bento-модуль с тёмной карточкой, тонкой обводкой и крупной метрикой."""
     fill = PALETTE["card2"] if elevated else PALETTE["card"]
     add_card(slide, x, y, w, h, fill, border_color=PALETTE["border"], border_pt=0.75, radius=0.06, shadow=False)
-    add_kicker(slide, x + 0.28, y + 0.22, w - 0.56, kicker, FONT_BODY, PALETTE["muted"], font_size=9.5, char_spacing=115)
+    add_kicker(slide, x + 0.26, y + 0.20, w - 0.52, kicker, FONT_BODY, PALETTE["muted"], font_size=9.5, char_spacing=115)
     add_textbox(
-        slide, x + 0.28, y + 0.56, w - 0.56, 0.86,
+        slide, x + 0.26, y + 0.50, w - 0.52, 0.66,
         stat_value, FONT_DISPLAY, stat_size, accent or PALETTE["cyan"], bold=True, line_spacing=1.0,
     )
-    add_textbox(slide, x + 0.28, y + 1.44, w - 0.56, 0.36, title, FONT_BODY, 15.0, PALETTE["text"], bold=True)
-    add_textbox(slide, x + 0.28, y + 1.84, w - 0.56, h - 2.02, desc, FONT_BODY, 13.0, PALETTE["silver"], line_spacing=1.24)
+    add_textbox(slide, x + 0.26, y + 1.22, w - 0.52, 0.34, title, FONT_BODY, 14.5, PALETTE["text"], bold=True)
+    add_textbox(slide, x + 0.26, y + 1.60, w - 0.52, h - 1.78, desc, FONT_BODY, 12.5, PALETTE["silver"], line_spacing=1.20)
