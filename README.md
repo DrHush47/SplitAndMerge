@@ -92,7 +92,8 @@ git pull origin main
 | [`docs/knowledge.md`](pipeline/docs/knowledge.md) | Каскад веб-фактчекинга — техконстанты, команды запуска |
 | [`docs/cascade.md`](pipeline/docs/cascade.md) | Единый источник схемы каскада — 7 уровней, правила эскалации, словарь вердиктов |
 | [`docs/docx-protocol.md`](pipeline/docs/docx-protocol.md) | Протокол правки и программной вычитки `.docx` через `python-docx` — правила, шаблоны, антипаттерны |
-| [`docs/presentation-protocol.md`](pipeline/docs/presentation-protocol.md) | Протокол сборки презентаций `.pptx` — триада доклада, `fit_in_box`, автоподбор Ultra-HD ассетов, экспорт 1080p |
+| [`docs/presentation-protocol.md`](pipeline/docs/presentation-protocol.md) | Протокол сборки презентаций `.pptx` — дизайн-система [`designs/`](designs/README.md), Theme XML, нативные графики, триада доклада, экспорт 1080p |
+| [`designs/README.md`](designs/README.md) | Каталог 4 готовых стилей презентаций (`01-museum-editorial`, `02-clinical-academic`, `03-apple-anthropic-dark`, `04-swiss-editorial-minimal`) с `showcase.pptx` и 1080p превью |
 | [`docs/biomed-protocol.md`](pipeline/docs/biomed-protocol.md) | Протокол биомедицинского модуля и Ур.0.7 (BioMed Deep Check) — PubMed, Europe PMC, HPA, ClinicalTrials |
 | [`docs/research-skills.md`](pipeline/docs/research-skills.md) | Канон 5 исследовательских навыков (`deep-research`, `litreview`, `deepread`, `research`, `research-summarizer`) — карта по фазам/гейтам, границы, команды скриптов |
 | [`docs/llm.md`](pipeline/docs/llm.md) | Полное руководство по prompt engineering — техники, шаблоны, безопасность (Anthropic, OpenAI, Google, Meta, OWASP) |
@@ -126,6 +127,13 @@ git pull origin main
 │                                       theme-factory + 10 биомедицинских:
 │                                       pubmed, europepmc, biorxiv, clinical_trials,
 │                                       hpa, uniprot, chembl, openfda, pdb, pymol)
+│
+├── designs/                          ← Каталог стилей презентаций .pptx (см. designs/README.md)
+│   ├── _shared/                      ← Общее ядро (Theme XML, media, Bento/графики/таблицы, QA/PNG)
+│   ├── 01-museum-editorial/          ← Музейно-исторический стиль (эталон истмед)
+│   ├── 02-clinical-academic/         ← Строгий клинико-академический (NEJM × Anthropic)
+│   ├── 03-apple-anthropic-dark/      ← Apple Keynote & Anthropic Dark Bento
+│   └── 04-swiss-editorial-minimal/   ← Швейцарский минимализм (Swiss Clinical Grid)
 │
 └── pipeline/                         ← Основной код конвейера
     ├── __init__.py                   ← Пакет

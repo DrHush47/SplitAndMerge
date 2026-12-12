@@ -1,0 +1,61 @@
+"""Общее ядро сборки, Theme XML, медиаобработки и QA для каталога designs/."""
+
+from .export_qa import audit_pptx, build_preview_sheet, export_pptx_to_png
+from .layout import (
+    SLIDE_H,
+    SLIDE_W,
+    add_bullets,
+    add_card,
+    add_kicker,
+    add_native_chart,
+    add_pill_badge,
+    add_rect,
+    add_slide_footer,
+    add_styled_table,
+    add_textbox,
+    add_title,
+    apply_soft_shadow,
+    disable_shadow,
+    set_notes,
+    set_run_char_spacing,
+    set_slide_bg,
+)
+from .media import (
+    add_fitted_picture,
+    add_rounded_picture,
+    prep_clean_trim,
+    prep_cover,
+    prep_side_hero,
+)
+from .theme_xml import ThemeSpec, apply_theme_to_presentation, rgb
+
+__all__ = [
+    "SLIDE_H",
+    "SLIDE_W",
+    "ThemeSpec",
+    "add_bullets",
+    "add_card",
+    "add_fitted_picture",
+    "add_kicker",
+    "add_native_chart",
+    "add_pill_badge",
+    "add_rect",
+    "add_rounded_picture",
+    "add_slide_footer",
+    "add_styled_table",
+    "add_textbox",
+    "add_title",
+    "apply_soft_shadow",
+    "apply_theme_to_presentation",
+    "audit_pptx",
+    "build_preview_sheet",
+    "disable_shadow",
+    "export_pptx_to_png",
+    "prep_clean_trim",
+    "prep_cover",
+    "prep_side_hero",
+    "rgb",
+    "set_notes",
+    "set_run_char_spacing",
+    "set_slide_bg",
+]
