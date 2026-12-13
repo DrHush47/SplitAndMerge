@@ -66,7 +66,7 @@ def add_fitted_picture(slide, image_path, box_left, box_top, box_width, box_heig
 | [`03-apple-anthropic-dark`](../../designs/03-apple-anthropic-dark/README.md) | **Apple Keynote & Anthropic Dark Bento**: обсидиан `#0B0F17`, Bento `#131B29`, жемчуг `#F4F6FA`, Ice Cyan `#5AC8FA`, Coral `#E88D67` | `Segoe UI` | Ключевые доклады, защита грантов, биотехи, СЭМ/ТЭМ/поляризационная оптика |
 | [`04-swiss-editorial-minimal`](../../designs/04-swiss-editorial-minimal/README.md) | **Швейцарский минимализм** (*Swiss Grid*): чистая бумага `#FFFFFF`, туман `#F3F5F8`, уголь `#11141B`, один кобальт `#1D4ED8` | `Arial` | Лекции, систематические обзоры, методология, доказательная аналитика |
 
-> **Стили — это ориентир, а не граница:** готовые наборы в `designs/` не ограничивают создание презентаций. Пользователь всегда может самостоятельно описать, каким видит желаемый вид своей презентации (цвета, шрифты, настроение, композицию слайдов или готовую палитру из `.agents/skills/theme-factory/themes/`), и агент соберёт индивидуальный стиль поверх [`designs/_shared/`](../../designs/_shared/).
+> **Стили — это ориентир, а не граница:** готовые наборы в `designs/` не ограничивают создание презентаций. Пользователь всегда может самостоятельно описать, каким видит желаемый вид своей презентации (цвета, шрифты, настроение, композицию слайдов), и агент соберёт индивидуальный стиль поверх [`designs/_shared/`](../../designs/_shared/).
 
 ### 1.4 Правила визуального качества уровня Apple & Anthropic (по скиллу `pptx`)
 - **Разнообразие макетов:** не повторять один и тот же шаблон («текст слева, картинка справа») подряд. Чередовать: Dark/White Hero Cover, KPI Bento, нативный график PowerPoint + инсайты, полновысотный bleed / скруглённый препарат, сравнительную таблицу без вертикальной сетки, хронологическую ленту, финальный слайд-тезис.
@@ -85,8 +85,20 @@ def add_fitted_picture(slide, image_path, box_left, box_top, box_width, box_heig
 | Слой | Инструменты | Назначение |
 |---|---|---|
 | **Ядро генерации и стили** | `python-pptx`, `Pillow`, `lxml`, [`designs/_shared/`](../../designs/_shared/) | Программная сборка 16:9, Theme XML (`theme1.xml`), косинусный scrim, Bento-карточки, нативные графики и таблицы. |
-| **Агентные скиллы** | [`.agents/skills/pptx/`](../../.agents/skills/pptx/SKILL.md) + [`.agents/skills/theme-factory/`](../../.agents/skills/theme-factory/SKILL.md) | Строгая валидация OOXML (`scripts/office/validate.py`), извлечение текста (`scripts/slide_text.py`), каталог цветовых палитр (`themes/`). *(Node-пакеты `pptxgenjs`/`sharp` по умолчанию не устанавливаются и без запроса не требуются.)* |
+| **Агентный скилл `pptx`** | [`.agents/skills/pptx/SKILL.md`](../../.agents/skills/pptx/SKILL.md) | Правила макетирования и типографики без AI-слопа (§1.4), а также Python OOXML-утилиты (`validate.py`, `slide_text.py`, `add_slide.py`, `clean.py`). |
 | **Визуальный Quality Gate** | `PowerPoint COM API` (`export_pptx_to_png`) + `audit_pptx` | Фоновый экспорт в 1920×1080 PNG (`WithWindow = msoTrue`), сборка `preview.jpg`, проверка XSD, `AR_err`, шрифтов и `notes_slide`. |
+
+### 2.1 Использование скилла `pptx` в контуре Split & Merge
+
+Скилл [`.agents/skills/pptx/`](../../.agents/skills/pptx/SKILL.md) применяется выборочно — только те части, которые совместимы со стеком проекта и `.venv`:
+
+- **Что используется (`.venv`, без доустановок):**
+  - *Дизайн и типографика* (`Design Ideas`, `Avoid`, `Safe fonts`): запрет «AI-слопа», разнообразие макетов и надёжные системные шрифты Office для Windows.
+  - *OOXML-инструменты* (`defusedxml` + `lxml`): `scripts/office/validate.py` (встроен в `audit_pptx()` для проверки XSD, связей и уникальности тем) и `scripts/slide_text.py` (выгрузка текста); при точечной правке существующих шаблонов `.pptx` — `scripts/add_slide.py` и `scripts/clean.py`.
+- **Границы применимости (приоритет стека проекта):**
+  - *Сборка новых презентаций* ведётся через **`python-pptx` + [`designs/_shared/`](../../designs/_shared/)**, а не через описанные в `SKILL.md` Node-скрипты `pptxgenjs` и `apply_theme.js` (`pptxgenjs`, `react`, `react-icons`, `sharp` не входят в профиль проекта и без отдельного запроса не устанавливаются).
+  - *Визуальный рендер и превью* выполняются через **`PowerPoint COM` (`export_pptx_to_png` + `build_preview_sheet`)**, а не через `scripts/thumbnail.py` / `scripts/office/soffice.py` (`LibreOffice`/`pdftoppm` не используются и уступают PowerPoint в точности рендера Office-шрифтов на Windows).
+  - *Финальный контроль открытия:* `validate.py` дополняет, но не заменяет экспорт через PowerPoint COM — XML-валидатор не всегда ловит геометрические ошибки OOXML и переполнение текста за границы карточек.
 
 ---
 

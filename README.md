@@ -113,8 +113,8 @@ git pull origin main
 ├── AGENTS.md                         ← Единая точка входа (v2) и таблица маршрутизации (SSOT) для ИИ-агентов
 ├── pyproject.toml                    ← Пакет проекта: установка и команда `sam`
 ├── skills-lock.json                  ← Лок внешних навыков (docx, pptx,
-│                                       theme-factory, find-skills с GitHub;
-│                                       локальные hush-* и research — вне лока)
+│                                       find-skills с GitHub; локальные
+│                                       hush-* и research — вне лока)
 ├── .gitignore / .editorconfig        ← Конфиги git и редактора
 ├── .venv/                            ← Виртуальное окружение (вне git)
 ├── workspace/                        ← Каталог артефактов сессий (создаётся скриптами при запуске, вне git)
@@ -123,8 +123,8 @@ git pull origin main
 │
 ├── .agents/                          ← Навыки и MCP-конфиг
 │   ├── mcp.json.example              ← Шаблон MCP-серверов
-│   └── skills/                       ← 22 навыка (12 базовых, вкл. pptx и
-│                                       theme-factory + 10 биомедицинских:
+│   └── skills/                       ← 21 навык (11 базовых, вкл. pptx +
+│                                       10 биомедицинских:
 │                                       pubmed, europepmc, biorxiv, clinical_trials,
 │                                       hpa, uniprot, chembl, openfda, pdb, pymol)
 │

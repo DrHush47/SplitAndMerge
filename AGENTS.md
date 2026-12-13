@@ -67,7 +67,7 @@
 | **Лёгкий профиль и ручной трек** | [`pipeline/manual/manual.md`](pipeline/manual/manual.md) | `requirements-lite.txt` (`lite`, ~16,5 МБ) + `fetch_lite.py` + `factcheck_manual.py` |
 | **Биомедицинский фактчекинг** | [`pipeline/docs/biomed-protocol.md`](pipeline/docs/biomed-protocol.md) | `pipeline/biomed/factcheck_biomed.py` (Ур. 0.7) + 10 навыков в `.agents/skills/` |
 | **Правка и вычитка `.docx`** | [`pipeline/docs/docx-protocol.md`](pipeline/docs/docx-protocol.md) | `python-docx`, [`docx_orchestrator.py`](pipeline/templates/docx_orchestrator.py), `hush-docx`, `docx-cli`, `docx-master` |
-| **Сборка презентаций `.pptx`** | [`pipeline/docs/presentation-protocol.md`](pipeline/docs/presentation-protocol.md) | `python-pptx`, каталог стилей [`designs/`](designs/README.md), `pptx` + `theme-factory`, экспорт 1080p |
+| **Сборка презентаций `.pptx`** | [`pipeline/docs/presentation-protocol.md`](pipeline/docs/presentation-protocol.md) | `python-pptx`, каталог стилей [`designs/`](designs/README.md), скилл `pptx`, экспорт 1080p |
 | **Исследовательские навыки** | [`pipeline/docs/research-skills.md`](pipeline/docs/research-skills.md) | `deep-research`, `litreview`, `deepread`, `research`, `research-summarizer` |
 | **Текстовик (`GemBot` / саб-агент)** | [`pipeline/prompts/textwriter.md`](pipeline/prompts/textwriter.md) / [`textwriter-agent.md`](pipeline/prompts/subagents/textwriter-agent.md) | Внешний `GemBot` (`→ Claude`) или opt-in `textwriter-agent`; `[TEXT-N]` |
 | **Журнал крупной сессии (опц.)** | [`pipeline/templates/progress.template.md`](pipeline/templates/progress.template.md) | Опциональный трекер фаз и гейтов для Треков M/L |
