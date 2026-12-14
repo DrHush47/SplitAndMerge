@@ -1,369 +1,175 @@
-#!/usr/bin/env python3
-"""
-Генератор showcase-презентации стиля 03-apple-anthropic-dark («Apple Keynote & Anthropic Dark Bento»).
-6 различных dark-макетов: Obsidian Hero (SEM), Asymmetric Bento 1+4, Polarized Split,
-Dark Native Chart, TEM Backdrop + 4-Step Workflow, Keynote Closing.
-"""
-
-from __future__ import annotations
-
-import io
-import shutil
+"""Демонстрация Apple × Anthropic Dark. Запуск из корня репозитория."""
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+from PIL import Image
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_TICK_MARK
+from pptx.enum.text import MSO_AUTO_SIZE
+from pptx.util import Inches, Pt
 
-STYLE_DIR = Path(__file__).resolve().parent
-REPO_ROOT = STYLE_DIR.parents[1]
-for p in (str(REPO_ROOT), str(STYLE_DIR)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from importlib import import_module
+from designs._shared.layout import set_slide_bg, set_notes
+from designs._shared.media import prep_cover, prep_side_hero, add_rounded_picture
+from designs._shared.export_qa import audit_pptx, build_preview_sheet
 
-from designs._shared.export_qa import audit_pptx, build_preview_sheet, export_pptx_to_png
-from designs._shared.layout import (
-    SLIDE_H,
-    SLIDE_W,
-    add_card,
-    add_kicker,
-    add_native_chart,
-    add_pill_badge,
-    add_textbox,
-    set_notes,
-    set_slide_bg,
-)
-from designs._shared.media import add_rounded_picture, prep_cover, prep_side_hero
-from kit import add_dark_bento_card, add_keynote_cover, create_deck, style_footer, style_kicker, style_title
-from theme import FONT_BODY, FONT_DISPLAY, PALETTE
-
-ASSETS_DIR = STYLE_DIR / "assets"
-PREP_DIR = STYLE_DIR / "_tmp_prep"
-OUT_PPTX = STYLE_DIR / "showcase.pptx"
-SLIDES_PNG_DIR = STYLE_DIR / "slides_png"
-PREVIEW_IMG = STYLE_DIR / "preview.jpg"
+kit = import_module("designs.03-apple-anthropic-dark.kit")
+P = kit.PALETTE
+FILES = [HERE / "assets" / f"{name}.jpg" for name in
+         ("sem_blood_cells", "spongy_bone_polarized", "collagen_tem")]
+NAMES = ["Клетки крови", "Губчатая кость", "Коллаген"]
+OUT = HERE / "showcase.pptx"
 
 
-def build_showcase() -> Path:
-    PREP_DIR.mkdir(parents=True, exist_ok=True)
-    prs, blank = create_deck()
-
-    # =========================================================================
-    # СЛАЙД 1: APPLE KEYNOTE OBSIDIAN HERO (SEM КЛЕТОК КРОВИ + COSINE SCRIM)
-    # =========================================================================
-    hero1 = prep_side_hero(
-        ASSETS_DIR / "sem_blood_cells.jpg",
-        PREP_DIR / "s01_sem_hero.jpg",
-        solid_until_px=1060,
-        fade_width_px=430,
-        min_alpha=24,
-        bg_rgb=(11, 15, 23),
-    )
-    add_keynote_cover(
-        prs,
-        blank,
-        hero_img_path=hero1,
-        pill_text="Keynote  ·  Мультимодальная визуализация",
-        title="Микроскопия\nсверхвысокого\nразрешения",
-        subtitle="От световой и поляризационной оптики к сканирующей\nи трансмиссионной электронной морфометрии",
-        meta_line="Стиль «03-apple-anthropic-dark»  ·  Obsidian Bento & PowerPoint Theme XML\nСЭМ-скан эритроцитов, лейкоцитов и тромбоцитов (NIH / Public Domain)",
-        notes=(
-            "Открывающий Keynote-слайд на обсидиановом фоне (#0B0F17) с реальной сканирующей "
-            "электронной микрофотографией форменных элементов крови и плавным косинусным переходом."
-        ),
-    )
-
-    # =========================================================================
-    # СЛАЙД 2: ASYMMETRIC BENTO GRID 1 + 4 (ФИЗИЧЕСКИЕ ПРЕДЕЛЫ МЕТОДОВ)
-    # =========================================================================
-    s2 = prs.slides.add_slide(blank)
-    set_slide_bg(s2, PALETTE["bg"])
-
-    style_kicker(s2, 0.72, 0.48, 10.0, "Масштабы разрешения", accent=PALETTE["cyan"])
-    style_title(s2, 0.72, 0.82, 11.8, 0.62, "Четыре оптических режима визуализации", size=28)
-
-    # Левая высокая якорная Bento-карточка
-    add_card(s2, 0.72, 1.60, 4.15, 5.26, PALETTE["card2"], border_color=PALETTE["border"], border_pt=0.75, radius=0.05)
-    add_pill_badge(
-        s2, 1.00, 1.92, 2.35, 0.32, "НАНОУРОВЕНЬ  ·  ТЭМ",
-        fill_color=PALETTE["pill_bg"], text_color=PALETTE["coral"], font_name=FONT_BODY,
-        font_size=9.8, char_spacing=95, border_color=PALETTE["border"],
-    )
-    add_textbox(s2, 1.00, 2.48, 3.60, 1.05, "67 нм", FONT_DISPLAY, 58, PALETTE["coral"], bold=True, line_spacing=1.0)
-    add_textbox(s2, 1.00, 3.64, 3.60, 0.64, "Характерный D-период\nколлагеновой фибриллы", FONT_DISPLAY, 19, PALETTE["text"], bold=True, line_spacing=1.15)
-    add_textbox(
-        s2, 1.00, 4.48, 3.60, 2.05,
-        "Поперечная исчерченность фибрилл обусловлена ступенчатым сдвигом молекул тропоколлагена "
-        "и напрямую измеряется при трансмиссионной электронной микроскопии.",
-        FONT_BODY, 13.5, PALETTE["silver"], line_spacing=1.28,
-    )
-
-    # Правая сетка 2×2 Bento-карточек
-    bw, bh = 3.74, 2.52
-    bx0, by0 = 5.12, 1.60
-    add_dark_bento_card(
-        s2, bx0, by0, bw, bh,
-        kicker="Световая микроскопия",
-        stat_value="~0.2 мкм",
-        title="Дифракционный предел Аббе",
-        desc="Обзорная оценка архитектуры тканей, митозов и окрашенных мазков (H&E, Массон).",
-        accent=PALETTE["cyan"], stat_size=30,
-    )
-    add_dark_bento_card(
-        s2, bx0 + bw + 0.24, by0, bw, bh,
-        kicker="Поляризационный режим",
-        stat_value="Анизотропия",
-        title="Двойное лучепреломление",
-        desc="Выявляет пространственную ориентацию костных пластинок и коллагеновых трабекул.",
-        accent=PALETTE["violet"], stat_size=28,
-    )
-    add_dark_bento_card(
-        s2, bx0, by0 + bh + 0.22, bw, bh,
-        kicker="Сканирующая ЭМ (СЭМ)",
-        stat_value="3D-рельеф",
-        title="Глубина резкости до мкм",
-        desc="Визуализирует нативную поверхность клеток, тромбоцитарные агрегаты и поры матрикса.",
-        accent=PALETTE["emerald"], stat_size=30,
-    )
-    add_dark_bento_card(
-        s2, bx0 + bw + 0.24, by0 + bh + 0.22, bw, bh,
-        kicker="Трансмиссионная ЭМ",
-        stat_value="0.2–2 нм",
-        title="Ультраструктура органелл",
-        desc="Разрешает мембраны, десмосомы, митохондриальные кристы и фибриллярный матрикс.",
-        accent=PALETTE["coral"], stat_size=30,
-    )
-
-    style_footer(s2, 2, caption="Bento-сетка 1+4 с тёмными поверхностями (#131B29 / #1A2436) без декоративных боковых полос")
-    set_notes(
-        s2,
-        "Ключевой слайд-сетка в эстетике Apple Bento: одна акцентная левая карточка (67 нм D-период коллагена) "
-        "и четыре сопоставительные карточки оптических режимов справа.",
-    )
-
-    # =========================================================================
-    # СЛАЙД 3: ПОЛЯРИЗАЦИОННАЯ МИКРОСКОПИЯ (СПРАВА СКРУГЛЁННЫЙ БИОПРЕПАРАТ)
-    # =========================================================================
-    s3 = prs.slides.add_slide(blank)
-    set_slide_bg(s3, PALETTE["bg"])
-
-    img3 = prep_cover(
-        ASSETS_DIR / "spongy_bone_polarized.jpg",
-        PREP_DIR / "s03_polarized.jpg",
-        5.35,
-        6.28,
-        focal_x=0.50,
-        focal_y=0.45,
-    )
-    add_rounded_picture(s3, img3, 7.26, 0.50, 5.35, 6.28, radius_val=4200)
-
-    style_kicker(s3, 0.72, 0.48, 6.2, "Поляризационная визуализация", accent=PALETTE["violet"])
-    style_title(s3, 0.72, 0.82, 6.2, 1.15, "Трабекулы губчатой кости\nв поляризованном свете", size=29)
-
-    items3 = [
-        ("01", PALETTE["violet"], "Картирование линий нагрузки",
-         "Скрещённые поляризаторы превращают упорядоченные волокна коллагена I типа в яркие анизотропные полосы, "
-         "повторяющие векторы механического сжатия и растяжения."),
-        ("02", PALETTE["cyan"], "Пластинчатая vs грубоволокнистая",
-         "Метод безошибочно отличает зрелую пластинчатую кость с регулярным ходом фибрилл от незрелого регенерата "
-         "при заживлении переломов."),
-        ("03", PALETTE["emerald"], "Ранняя детекция остеопении",
-         "Истончение и разрыв поперечных трабекул в поляризованном режиме проявляются задолго до потери суммарной минеральной плотности."),
-    ]
-    iy = 2.24
-    for num, col, head, body in items3:
-        add_card(s3, 0.72, iy, 6.18, 1.40, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.07)
-        add_pill_badge(
-            s3, 0.94, iy + 0.20, 0.52, 0.32, num,
-            fill_color=PALETTE["pill_bg"], text_color=col, font_name=FONT_BODY,
-            font_size=10.5, char_spacing=40, border_color=PALETTE["border"],
-        )
-        add_textbox(s3, 1.60, iy + 0.20, 5.10, 0.32, head, FONT_DISPLAY, 15.0, PALETTE["text"], bold=True, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(s3, 1.60, iy + 0.58, 5.10, 0.74, body, FONT_BODY, 12.8, PALETTE["silver"], line_spacing=1.22)
-        iy += 1.56
-
-    style_footer(s3, 3, caption="Справа: шлиф губчатой костной ткани в поляризованном свете (двулучепреломление костных балок)")
-    set_notes(
-        s3,
-        "Правое изображение без рамок со скруглением углов гармонирует по цветовой температуре с тёмно-синим "
-        "обсидианом и фиолетовым акцентом (#A78BFA).",
-    )
-
-    # =========================================================================
-    # СЛАЙД 4: НАТИВНЫЙ DARK-ГРАФИК В BENTO-КОНТЕЙНЕРЕ
-    # =========================================================================
-    s4 = prs.slides.add_slide(blank)
-    set_slide_bg(s4, PALETTE["bg"])
-
-    style_kicker(s4, 0.72, 0.48, 10.0, "Количественная оценка ЭКМ", accent=PALETTE["coral"])
-    style_title(s4, 0.72, 0.82, 11.8, 0.62, "Доля коллагена в сухом матриксе тканей", size=28)
-
-    # Левая колонка: ключевые цифры
-    add_card(s4, 0.72, 1.72, 4.10, 2.40, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.06)
-    add_kicker(s4, 1.00, 1.94, 3.5, "Органика кости", FONT_BODY, PALETTE["muted"], font_size=9.5)
-    add_textbox(s4, 1.00, 2.26, 3.5, 0.80, "~90 %", FONT_DISPLAY, 48, PALETTE["cyan"], bold=True)
-    add_textbox(
-        s4, 1.00, 3.12, 3.5, 0.85,
-        "органической фазы костного матрикса приходится на коллаген I типа.",
-        FONT_BODY, 13.2, PALETTE["silver"], line_spacing=1.24,
-    )
-
-    add_card(s4, 0.72, 4.34, 4.10, 2.46, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.06)
-    add_kicker(s4, 1.00, 4.56, 3.5, "Сухожилие и дерма", FONT_BODY, PALETTE["muted"], font_size=9.5)
-    add_textbox(s4, 1.00, 4.88, 3.5, 0.80, "70–85 %", FONT_DISPLAY, 44, PALETTE["coral"], bold=True)
-    add_textbox(
-        s4, 1.00, 5.74, 3.5, 0.85,
-        "сухого остатка сухожилий формируют параллельные пучки плотного коллагена.",
-        FONT_BODY, 13.2, PALETTE["silver"], line_spacing=1.24,
-    )
-
-    # Правый тёмный контейнер с нативным редактируемым графиком
-    add_card(s4, 5.08, 1.72, 7.53, 5.08, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.04)
-    add_native_chart(
-        s4,
-        5.30,
-        1.94,
-        7.08,
-        4.64,
-        chart_type=XL_CHART_TYPE.BAR_CLUSTERED,
-        categories=[
-            "Гиалиновый хрящ",
-            "Ретикулярная строма",
-            "Дерма кожи",
-            "Сухожилие",
-            "Органика кости",
-        ],
-        series_list=[("Доля коллагена в сухом матриксе (%)", (55.0, 62.0, 72.0, 82.0, 90.0))],
-        series_colors_hex=[PALETTE["cyan_hex"]],
-        text_color=PALETTE["text"],
-        muted_color=PALETTE["silver"],
-        grid_hex=PALETTE["border_hex"],
-        font_name=FONT_BODY,
-        title="Типовые ориентиры содержания коллагена (% сухой массы ЭКМ)",
-        show_legend=False,
-        show_data_labels=True,
-        label_pos=XL_LABEL_POSITION.OUTSIDE_END,
-        number_format="0",
-        value_min=0,
-        value_max=105,
-        major_unit=25,
-        gap_width=75,
-    )
-
-    style_footer(s4, 4, caption="Нативный график PowerPoint адаптирован под тёмную тему (светлые метки данных и тихая сетка #26334A)")
-    set_notes(
-        s4,
-        "Демонстрация нативного графика на тёмной подложке: единый акцентный цвет серии (#5AC8FA), "
-        "светлые читаемые подписи значений и отсутствие визуального мусора.",
-    )
-
-    # =========================================================================
-    # СЛАЙД 5: ПОЛОСА ТЭМ-ПРЕПАРАТА + 4 ЭТАПА ЦИФРОВОГО ПРОТОКОЛА
-    # =========================================================================
-    s5 = prs.slides.add_slide(blank)
-    set_slide_bg(s5, PALETTE["bg"])
-
-    style_kicker(s5, 0.72, 0.44, 10.0, "Ультраструктурный конвейер  ·  ТЭМ фибрилл коллагена (масштаб 200 нм)", accent=PALETTE["emerald"])
-    style_title(s5, 0.72, 0.78, 11.8, 0.58, "От биоптата к воспроизводимому индексу", size=28)
-
-    img5 = prep_cover(
-        ASSETS_DIR / "collagen_tem.jpg",
-        PREP_DIR / "s05_tem.jpg",
-        11.89,
-        2.78,
-        focal_x=0.50,
-        focal_y=0.50,
-    )
-    add_rounded_picture(s5, img5, 0.72, 1.54, 11.89, 2.78, radius_val=3400)
-
-    steps = [
-        ("01", "Фиксация", PALETTE["cyan"], "Стабилизация глутаровым альдегидом и OsO4 сохраняет нативную геометрию фибрилл."),
-        ("02", "Калибровка", PALETTE["emerald"], "Привязка пикселя к эталонной шкале (10 мкм или 200 нм) исключает дрейф увеличения."),
-        ("03", "Сегментация", PALETTE["violet"], "Выделение диаметра волокон, площади лакун и анизотропии ориентации."),
-        ("04", "Верификация", PALETTE["coral"], "Сопоставление количественных метрик с клинической шкалой без искажений."),
-    ]
-    sx = 0.72
-    sw = 2.80
-    for num, stitle, scol, sdesc in steps:
-        add_card(s5, sx, 4.58, sw, 2.26, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.06)
-        add_pill_badge(
-            s5, sx + 0.22, 4.80, 0.50, 0.30, num,
-            fill_color=PALETTE["pill_bg"], text_color=scol, font_name=FONT_BODY,
-            font_size=10.0, char_spacing=40, border_color=PALETTE["border"],
-        )
-        add_textbox(s5, sx + 0.84, 4.80, sw - 1.04, 0.30, stitle, FONT_DISPLAY, 15.0, PALETTE["text"], bold=True, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(s5, sx + 0.22, 5.26, sw - 0.44, 1.40, sdesc, FONT_BODY, 12.6, PALETTE["silver"], line_spacing=1.24)
-        sx += sw + 0.23
-
-    style_footer(s5, 5, caption="Вверху: трансмиссионная электронная микроскопия фибрилл коллагена с шагом 67 нм (Wikimedia Commons)")
-    set_notes(
-        s5,
-        "Широкоформатный срез ТЭМ-препарата (шкала 200 нм слева внизу) и 4 унифицированных модуля рабочего процесса.",
-    )
-
-    # =========================================================================
-    # СЛАЙД 6: ЗАКЛЮЧИТЕЛЬНЫЙ KEYNOTE-СЛАЙД
-    # =========================================================================
-    s6 = prs.slides.add_slide(blank)
-    set_slide_bg(s6, PALETTE["bg"])
-
-    add_pill_badge(
-        s6, 0.84, 1.38, 3.60, 0.34, "APPLE KEYNOTE  ×  ANTHROPIC BENTO",
-        fill_color=PALETTE["pill_bg"], text_color=PALETTE["coral"], font_name=FONT_BODY,
-        font_size=9.5, char_spacing=110, border_color=PALETTE["border"],
-    )
-    add_textbox(
-        s6, 0.84, 2.02, 11.4, 2.15,
-        "Визуальная ясность — это\nинструмент научной точности.",
-        FONT_DISPLAY, 48, PALETTE["text"], bold=True, line_spacing=1.08,
-    )
-    add_textbox(
-        s6, 0.84, 4.30, 9.8, 0.82,
-        "Объединяйте подлинную микроскопию, строгую Bento-иерархию и нативные графики — "
-        "или опишите свой собственный визуальный стиль для любой задачи.",
-        FONT_BODY, 18.0, PALETTE["silver"], line_spacing=1.30,
-    )
-
-    anchors = [
-        ("Тёмная сцена", "Глубокий контраст без утомления глаз в аудитории", PALETTE["cyan"]),
-        ("Реальные препараты", "Никаких синтетических схем — только СМ, СЭМ и ТЭМ", PALETTE["emerald"]),
-        ("Theme XML", "Мгновенная адаптация цветов и шрифтов в PowerPoint", PALETTE["coral"]),
-    ]
-    ax = 0.84
-    aw = 3.72
-    for ahead, adesc, acol in anchors:
-        add_card(s6, ax, 5.48, aw, 1.18, PALETTE["card"], border_color=PALETTE["border"], border_pt=0.75, radius=0.08)
-        add_textbox(s6, ax + 0.24, 5.66, aw - 0.48, 0.30, ahead, FONT_DISPLAY, 14.5, acol, bold=True)
-        add_textbox(s6, ax + 0.24, 6.02, aw - 0.48, 0.52, adesc, FONT_BODY, 12.2, PALETTE["silver"], line_spacing=1.20)
-        ax += aw + 0.25
-
-    style_footer(s6, 6, caption="03-apple-anthropic-dark  ·  Готовый профиль для конференций, грантов и научных докладов")
-    set_notes(
-        s6,
-        "Заключительный Keynote-слайд с крупной типографикой 48 pt и тремя якорными принципами дизайна.",
-    )
-
-    prs.save(str(OUT_PPTX))
-    shutil.rmtree(PREP_DIR, ignore_errors=True)
-    return OUT_PPTX
+def text(s, x, y, w, h, value, size, color="text", face="Segoe UI", bold=False, italic=False):
+    f = s.shapes.add_textbox(*map(Inches, (x, y, w, h))).text_frame
+    f.auto_size = MSO_AUTO_SIZE.NONE
+    f.word_wrap = True
+    f.margin_left = f.margin_right = f.margin_top = f.margin_bottom = 0
+    f.text = value
+    for p in f.paragraphs:
+        p.line_spacing = 1.0
+        p.space_after = Pt(0)
+        a = p.font
+        a.name, a.size, a.bold, a.italic = face, Pt(size), bold, italic
+        a.color.rgb = P[color]
 
 
-def main() -> None:
-    pptx_path = build_showcase()
-    print(f"[OK] Generated: {pptx_path}")
-    report = audit_pptx(pptx_path)
-    print(f"[AUDIT] validate_ok={report['validate_ok']} | passed={report['passed']} | issues={report['issues']}")
+def heading(s, number, label, title):
+    text(s, .65, .43, 11, .32, f"0{number}    /    {label.upper()}", 12, "coral", bold=True)
+    text(s, .62, .99, 12.1, .88, title, 36, face="Georgia")
+
+
+def chart(s, values):
+    data = CategoryChartData()
+    data.categories = NAMES
+    data.add_series("Высота в пикселях", values)
+    ch = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(5.35), Inches(2.64),
+                            Inches(7.18), Inches(3.36), data).chart
+    ch.has_title = ch.has_legend = False
+    ch.value_axis.visible = False
+    ch.value_axis.maximum_scale = max(values) * 1.26
+    ch.value_axis.has_major_gridlines = False
+    ax = ch.category_axis
+    ax.format.line.fill.background()
+    ax.major_tick_mark = XL_TICK_MARK.NONE
+    ax.reverse_order = True
+    pl = ch.plots[0]
+    pl.gap_width = 95
+    pl.has_data_labels = True
+    pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+    for f in (ax.tick_labels.font, pl.data_labels.font):
+        f.name, f.size, f.color.rgb = "Segoe UI", Pt(15), P["text"]
+    for i, point in enumerate(ch.series[0].points):
+        point.format.fill.solid()
+        point.format.fill.fore_color.rgb = P["coral" if values[i] == max(values) else "cyan"]
+
+
+def build_showcase():
+    deck, blank = kit.create_deck()
+    def page(note):
+        s = deck.slides.add_slide(blank)
+        set_slide_bg(s, P["bg"])
+        set_notes(s, note)
+        return s
+
+    with TemporaryDirectory() as temp:
+        def photo(s, i, x, y, w, h, rounded=4800):
+            path = prep_cover(FILES[i], Path(temp) / f"{len(deck.slides)}-{i}.jpg", w, h)
+            return add_rounded_picture(s, path, x, y, w, h, radius_val=rounded)
+
+        def hero(s, i, start):
+            path = prep_side_hero(FILES[i], Path(temp) / f"hero{i}.jpg",
+                                  solid_until_px=start, fade_width_px=650,
+                                  min_alpha=0, bg_rgb=(12, 13, 17))
+            s.shapes.add_picture(path, 0, 0, Inches(13.333), Inches(7.5))
+
+        s = page("В этом атласе три микрофотографии. Сначала сравним их композицию, затем посмотрим, как выбрать кадр и сохранить детали.")
+        hero(s, 0, 490)
+        text(s, .72, .63, 7, .4, "ВИЗУАЛЬНЫЙ АТЛАС     /     01", 12, "coral", bold=True)
+        text(s, .66, 2.1, 8, 1.25, "Мир под", 68, face="Georgia")
+        text(s, .63, 3.21, 9, 1.35, "микроскопом", 65, "coral", "Georgia", italic=True)
+        text(s, .73, 5.35, 6.1, 1, "Как показать форму, цвет и фактуру\nна научных снимках", 20, "silver")
+        kit.add_glass_panel(s, 8.88, 5.68, 3.93, 1.28, dense=True)
+        text(s, 9.19, 5.89, 3.4, .4, NAMES[0], 18, bold=True)
+        text(s, 9.19, 6.37, 3.45, .37, "Электронная микроскопия", 13, "silver")
+
+        s = page("Для сравнения используем один и тот же набор снимков. Отдельные формы видны на первом кадре, цветовые границы на втором, повторяющиеся линии на третьем.")
+        heading(s, 2, "Коллекция", "Три способа увидеть структуру")
+        for i, (x, y, w, h, label) in enumerate([
+            (.62, 2.04, 6.45, 4.9, "Форма"), (7.30, 2.04, 5.4, 2.34, "Цвет"),
+            (7.30, 4.6, 5.4, 2.34, "Ритм")]):
+            photo(s, i, x, y, w, h, 4900 if not i else 9000)
+            kit.add_glass_panel(s, x+.21, y+h-.90, 3.92, .69, dense=True)
+            text(s, x+.46, y+h-.72, 3.57, .42, f"{label}   /   {NAMES[i]}", 15, bold=True)
+
+        s = page("На примере шлифа губчатой кости в поляризованном свете видно, как цветовые границы помогают проследить контур. При кадрировании важно оставить часть соседних структур.")
+        photo(s, 1, 6.97, .38, 5.98, 6.74)
+        text(s, .67, .66, 6, .4, "03    /    ПОЛЯРИЗОВАННЫЙ СВЕТ", 12, "coral", bold=True)
+        text(s, .63, 1.77, 6.19, 2, "Цвет ведёт взгляд\nвдоль контура", 38, face="Georgia")
+        text(s, .68, 4.05, 5.58, 1.75, "На шлифе губчатой кости яркие участки соседствуют с тёмными. Эта граница помогает различить отдельные структуры.", 19, "silver")
+        text(s, .68, 6.42, 5.8, .52, "Фрагмент микрофотографии", 15, "cyan")
+
+        s = page("Диаграмма построена по высоте трёх исходных файлов в пикселях. Это размер изображения, по нему нельзя судить о физических размерах объектов.")
+        heading(s, 4, "Исходные файлы", "Какой снимок даёт запас для обрезки?")
+        heights = []
+        for path in FILES:
+            with Image.open(path) as im:
+                heights.append(im.height)
+        text(s, .6, 2.51, 4.62, 1.32, str(max(heights)), 70, "coral", "Georgia")
+        text(s, .68, 3.94, 4.53, .84, "пикселей по высоте", 20, bold=True)
+        text(s, .68, 4.93, 4.32, 1.61, "У снимка клеток крови после обрезки на 920 пикселей по высоте останется 1080.", 17, "silver")
+        chart(s, heights)
+        text(s, 5.5, 6.4, 7, .42, "Высота исходных изображений в пикселях", 14, "silver")
+
+        s = page("Снимок коллагена позволяет проследить направление волокон. При подготовке иллюстрации сохраняйте пропорции и сверяйте готовый фрагмент с оригиналом.")
+        heading(s, 5, "Подготовка иллюстрации", "Как сохранить фактуру волокон")
+        photo(s, 2, .63, 2, 12.07, 2.65, 6500)
+        for i, (label, body) in enumerate([
+            ("Выбрать участок", "Найдите фрагмент, на котором видны соседние волокна."),
+            ("Задать пропорции", "Обрежьте края под формат слайда, сохранив форму волокон."),
+            ("Сверить с оригиналом", "Проверьте направление линий и различимость мелких деталей.")]):
+            x = .65 + 4.15*i
+            text(s, x, 5.16, 3.9, .51, label, 19, "coral", bold=True)
+            text(s, x, 5.89, 3.76, 1.26, body, 15.5, "silver")
+
+        s = page("Выбор фрагмента зависит от вопроса доклада. Сначала сформулируйте, какую деталь аудитория должна увидеть, и только затем выберите масштаб.")
+        hero(s, 1, 40)
+        kit.add_glass_panel(s, .6, .75, 8.63, 6, dense=False, radius=.52)
+        text(s, 1.15, 1.39, 7.7, .39, "06    /    ВЫВОД", 12, "coral", bold=True)
+        text(s, 1.1, 2.32, 7.89, 2.65, "Что зритель должен\nувидеть первым?", 45, face="Georgia")
+        text(s, 1.16, 5.08, 7.29, 1.3, "Выберите одну деталь и оставьте вокруг неё достаточно места, чтобы понять её форму.", 19, "text")
+        deck.save(OUT)
+    return OUT
+
+
+def main():
+    path = build_showcase()
+    report = audit_pptx(path)
     if not report["passed"]:
-        print(report["validate_output"])
-        sys.exit(1)
-    pngs = export_pptx_to_png(pptx_path, SLIDES_PNG_DIR)
-    print(f"[OK] Exported {len(pngs)} PNG slides to {SLIDES_PNG_DIR}")
-    sheet = build_preview_sheet(pngs, PREVIEW_IMG, cols=3, bg_rgb=(11, 15, 23), border_rgb=(38, 51, 74), label_rgb=(165, 180, 201))
-    print(f"[OK] Preview sheet: {sheet}")
+        raise RuntimeError((report["issues"], report["validate_output"]))
+    # Закрываем только собственную презентацию, сохраняя открытые окна пользователя.
+    from win32com.client import Dispatch
+    folder = HERE / "slides_png"
+    folder.mkdir(exist_ok=True)
+    pres = Dispatch("PowerPoint.Application").Presentations.Open(str(path), True, False, False)
+    images = []
+    try:
+        for i, slide in enumerate(pres.Slides, 1):
+            images.append(folder / f"slide_{i:02d}.png")
+            slide.Export(str(images[-1]), "PNG", 1920, 1080)
+    finally:
+        pres.Close()
+    build_preview_sheet(images, HERE / "preview.jpg", cols=2, bg_rgb=(12, 13, 17),
+                        border_rgb=(56, 61, 70), label_rgb=(198, 202, 210))
+    print("OK", path, flush=True)
 
 
 if __name__ == "__main__":

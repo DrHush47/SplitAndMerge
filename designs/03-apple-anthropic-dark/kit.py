@@ -11,7 +11,7 @@ from designs._shared.layout import (
     SLIDE_W,
     add_card,
     add_kicker,
-    add_pill_badge,
+
     add_slide_footer,
     add_textbox,
     add_title,
@@ -41,7 +41,7 @@ def style_kicker(slide, x: float, y: float, w: float, text: str, accent=None):
         w,
         text,
         font_name=FONT_BODY,
-        color=accent or PALETTE["cyan"],
+        color=accent or PALETTE["coral"],
         font_size=10.5,
         char_spacing=140,
     )
@@ -58,7 +58,7 @@ def style_title(slide, x: float, y: float, w: float, h: float, text: str, size: 
         font_name=FONT_DISPLAY,
         color=PALETTE["text"],
         size=size,
-        bold=True,
+        bold=False,
         line_spacing=1.08,
         align=align,
     )
@@ -90,20 +90,8 @@ def add_keynote_cover(
     set_slide_bg(s, PALETTE["bg"])
     s.shapes.add_picture(hero_img_path, Inches(0), Inches(0), width=Inches(SLIDE_W), height=Inches(SLIDE_H))
 
-    add_pill_badge(
-        s,
-        0.84,
-        1.15,
-        4.30,
-        0.34,
-        pill_text.upper(),
-        fill_color=PALETTE["pill_bg"],
-        text_color=PALETTE["cyan"],
-        font_name=FONT_BODY,
-        font_size=9.5,
-        char_spacing=110,
-        border_color=PALETTE["border"],
-    )
+    add_glass_panel(s, 0.84, 0.95, 4.30, 0.52, dense=True)
+    add_textbox(s, 1.06, 1.06, 3.92, 0.33, pill_text.upper(), FONT_BODY, 11, PALETTE["coral"], bold=True)
     add_textbox(s, 0.84, 1.80, 7.25, 2.35, title, FONT_DISPLAY, 44, PALETTE["text"], bold=True, line_spacing=1.06)
     add_textbox(s, 0.84, 4.32, 6.75, 0.95, subtitle, FONT_BODY, 18.5, PALETTE["silver"], line_spacing=1.30)
     add_textbox(s, 0.84, 6.26, 7.0, 0.56, meta_line, FONT_BODY, 12.0, PALETTE["muted"], line_spacing=1.28)
@@ -131,7 +119,12 @@ def add_dark_bento_card(
     add_kicker(slide, x + 0.26, y + 0.20, w - 0.52, kicker, FONT_BODY, PALETTE["muted"], font_size=9.5, char_spacing=115)
     add_textbox(
         slide, x + 0.26, y + 0.50, w - 0.52, 0.66,
-        stat_value, FONT_DISPLAY, stat_size, accent or PALETTE["cyan"], bold=True, line_spacing=1.0,
+        stat_value, FONT_DISPLAY, stat_size, accent or PALETTE["coral"], bold=True, line_spacing=1.0,
     )
     add_textbox(slide, x + 0.26, y + 1.22, w - 0.52, 0.34, title, FONT_BODY, 14.5, PALETTE["text"], bold=True)
     add_textbox(slide, x + 0.26, y + 1.60, w - 0.52, h - 1.78, desc, FONT_BODY, 12.5, PALETTE["silver"], line_spacing=1.20)
+
+try:
+    from .glass import add_glass_panel
+except ImportError:
+    from glass import add_glass_panel

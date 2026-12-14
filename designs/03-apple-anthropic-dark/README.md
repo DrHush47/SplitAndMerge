@@ -1,41 +1,36 @@
-# 03-apple-anthropic-dark — Apple Keynote & Anthropic Dark Bento
+# 03 · Apple × Anthropic Dark — Liquid Glass
 
-![Превью стиля 03-apple-anthropic-dark](preview.jpg)
+![Шесть макетов](preview.jpg)
 
-> **Эстетика:** высококонтрастная тёмная презентация уровня Apple Keynote и технологических докладов Anthropic — крупные числовые якоря, Bento-модули `#131B29` на обсидиановом фоне `#0B0F17`, электронная и поляризационная микроскопия.
+Тёмный стиль для научных докладов, продуктовых презентаций и портфолио. Крупный заголовок Georgia задаёт ритм. Текст и числовые подписи набраны Segoe UI. Курсив выделяет одно ключевое слово на обложке.
 
-## Визуальная палитра и типографика
+| Роль | Цвет |
+|---|---|
+| Фон и поверхность | `#0C0D11` и `#191B22` |
+| Текст и пояснения | `#FAF7F1` и `#C6CAD2` |
+| Главная мысль | `#FFAB86` |
+| Сравнение | `#98DEEF` |
 
-| Элемент | Значение | Hex / Гарнитура |
-|---|---|---|
-| Основной фон | Глубокий обсидиан | `#0B0F17` |
-| Bento-карточки (1 / 2 уровень) | Графитовые поверхности | `#131B29` / `#1A2436` |
-| Контур модулей и сетка | Приглушённый сине-серый | `#26334A` |
-| Основной текст | Жемчужный белый | `#F4F6FA` |
-| Вторичный текст | Холодное серебро | `#A5B4C9` |
-| Акцент 1 (данные / оптика) | Apple Ice Cyan | `#5AC8FA` |
-| Акцент 2 (ключевые метрики) | Anthropic Warm Coral | `#E88D67` |
-| Акценты 3 / 4 | Emerald / Violet | `#34D399` / `#A78BFA` |
-| Шрифты | Display + Body | `Segoe UI` |
+## Макеты
 
-*(В `ThemeSpec` включён `invert_bg_map=True`: `clrMap` на `slideMaster` корректно связывает тёмный фон с `dk1` и светлый текст с `lt1` в PowerPoint.)*
+В [демонстрации](showcase.pptx) шесть слайдов. Выберите обложку с фотографией, асимметричную галерею, разворот с крупным фрагментом, числовой акцент с диаграммой, последовательность из трёх шагов или финальный тезис на стекле. Слайды можно дублировать в PowerPoint. Диаграмма содержит размеры файлов из [assets](assets/) и редактируется через «Изменить данные».
 
-## Архетипы слайдов в `showcase.pptx`
+## Стекло
 
-1. **Obsidian Keynote Cover:** скан СЭМ форменных элементов крови (NIH / Public Domain) с плавным косинусным переходом в обсидиан.
-2. **Asymmetric Bento Grid 1 + 4:** крупная левая карточка (`67 нм` D-период коллагена) + сетка 2×2 справа.
-3. **Polarized Light Split:** скруглённый шлиф губчатой кости в поляризованном свете и 3 тёмные карточки-инсайта с цветными пилюлями.
-4. **Dark-Mode Native Chart:** два числовых KPI-блока слева и нативный горизонтальный бар-чарт PowerPoint на тёмной Bento-подложке справа.
-5. **Широкоформатная ТЭМ-полоса + 4 этапа конвейера:** ТЭМ коллагеновых фибрилл (`200 нм`) над четырьмя равными шагами протокола.
-6. **Keynote Closing:** крупный тезис `48 pt` и три нижние якорные карточки.
+Компонент [add_glass_panel](glass.py) доступен из [kit.py](kit.py). Он создаёт фигуру PowerPoint с прозрачным градиентом, светлым краем и тенью. Эффект статический. Фотография под фигурой остаётся резкой. Для светлых участков используйте dense=True. Координаты и радиус задаются в дюймах.
 
-## Состав папки
+```python
+from importlib import import_module
 
-- [`theme.py`](theme.py), [`kit.py`](kit.py), [`build_showcase.py`](build_showcase.py), [`showcase.pptx`](showcase.pptx), [`slides_png/`](slides_png/), [`preview.jpg`](preview.jpg).
-- [`assets/`](assets/) — подлинные изображения Public Domain / Wikimedia Commons (`sem_blood_cells.jpg`, `spongy_bone_polarized.jpg`, `collagen_tem.jpg`).
-
-## Как пересобрать
-
-```bash
-.venv/Scripts/python.exe designs/03-apple-anthropic-dark/build_showcase.py
+kit = import_module("designs.03-apple-anthropic-dark.kit")
+prs, blank = kit.create_deck()
+slide = prs.slides.add_slide(blank)
+kit.set_slide_bg(slide, kit.PALETTE["bg"])
+# Сначала поместите на слайд фотографию.
+panel = kit.add_glass_panel(slide, 0.6, 0.75, 8.63, 6, radius=0.52)
+kit.style_title(slide, 1.1, 2.3, 7.6, 2, "Заголовок", size=40)
 ```
+
+## Сборка
+
+Из корня проекта на Windows с установленным PowerPoint и pywin32 запустите `.venv/Scripts/python.exe designs/03-apple-anthropic-dark/build_showcase.py`. Скрипт применяет [тему](theme.py), проверяет OOXML, экспортирует [слайды 1920 × 1080](slides_png/) и обновляет контактный лист.

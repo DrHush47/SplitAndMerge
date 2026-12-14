@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [`01-museum-editorial/`](01-museum-editorial/) | **Музейно-исторический** (эталон [`истмед`](../workspace/истмед/)) | Тёплый слоновый `#F8F4EC`, полуночный `#0E1622`, сапфир `#1B3B5F`, бордо `#7D2330`, золото `#E8C68A` · `Georgia` + `Segoe UI` | История медицины и науки, биографии, гуманитарные и архивные доклады |
 | [`02-clinical-academic/`](02-clinical-academic/) | **Строгий медицинский** (*NEJM × Anthropic*) | Алебастр `#F6F8FB`, белый `#FFFFFF`, оксфордский `#0F172A`, бирюзовый `#0F766E`, кобальт `#1E40AF` · `Cambria` + `Calibri` | Клинические разборы, гистология/патология, диссертации, фарм- и медконференции |
-| [`03-apple-anthropic-dark/`](03-apple-anthropic-dark/) | **Apple Keynote & Anthropic Dark Bento** | Обсидиан `#0B0F17`, Bento `#131B29`, жемчужный `#F4F6FA`, Ice Cyan `#5AC8FA`, Coral `#E88D67` · `Segoe UI` | Пленарные доклады, защита грантов, биотехи, тёмнопольная/СЭМ/ТЭМ-визуализация |
+| [`03-apple-anthropic-dark/`](03-apple-anthropic-dark/) | **Apple × Anthropic Dark — Liquid Glass** | Графит `#0C0D11`, коралл `#FFAB86`, лёд `#98DEEF` · `Georgia` + `Segoe UI` | Пленарные доклады, защита грантов, биотехи, тёмнопольная/СЭМ/ТЭМ-визуализация |
 | [`04-swiss-editorial-minimal/`](04-swiss-editorial-minimal/) | **Швейцарский минимализм** (*Swiss Grid*) | Чистая бумага `#FFFFFF`, туман `#F3F5F8`, уголь `#11141B`, один кобальт `#1D4ED8` · `Arial` | Лекции, методологические обзоры, строгая аналитика и доказательная медицина |
 
 ---
@@ -25,7 +25,7 @@
 ### 2. [`02-clinical-academic`](02-clinical-academic/) — Строгий клинико-академический
 ![02-clinical-academic preview](02-clinical-academic/preview.jpg)
 
-### 3. [`03-apple-anthropic-dark`](03-apple-anthropic-dark/) — Apple Keynote & Anthropic Dark Bento
+### 3. [`03-apple-anthropic-dark`](03-apple-anthropic-dark/) — Apple × Anthropic Dark — Liquid Glass
 ![03-apple-anthropic-dark preview](03-apple-anthropic-dark/preview.jpg)
 
 ### 4. [`04-swiss-editorial-minimal`](04-swiss-editorial-minimal/) — Швейцарский минимализм
