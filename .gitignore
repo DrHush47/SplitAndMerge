@@ -23,9 +23,6 @@ workspace/
 .vscode/
 .idea/
 
-# Freebuff session data — only local, never push to GitHub
-.freebuff/
-
 # Sync script — only local, never sync to GitHub
 sync.sh
 
